@@ -1,0 +1,35 @@
+{
+  "id": "19-takeout-review",
+  "name": "外卖评价回复",
+  "orderNo": "19",
+  "subtitle": "识别截图，分类并逐条核对回复",
+  "kubaiIcon": "message-circle-heart",
+  "oklchHue": 16,
+  "panel": "批复台",
+  "placeholder": "粘贴评价，或拖进截图、CSV 和文本文件。",
+  "stagePresence": "mascot+orb",
+  "defaultPanelWidth": 738,
+  "panelDefaultOpen": true,
+  "composerCapabilities": {
+    "imagePasteAndDrop": true,
+    "fileImportAccept": [
+      ".csv",
+      ".txt",
+      ".png",
+      ".jpg",
+      ".webp"
+    ],
+    "voiceInput": true
+  },
+  "quickStarters": [
+    {
+      "prompt": "导入 50 条模拟评价",
+      "label": "导入 50 条模拟评价",
+      "actionType": "import_fixture"
+    }
+  ],
+  "rightCanvasComponent": "19-takeout-review",
+  "redlines": [
+    "只写草稿，不代替用户确认，不泄露个人信息。"
+  ]
+}
