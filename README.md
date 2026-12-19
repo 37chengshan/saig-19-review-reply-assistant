@@ -1,8 +1,17 @@
-# 陶仙居外卖评价回复助手
+<p align="center"><img src="docs/icon.svg" width="64" alt=""></p>
+<h1 align="center">陶仙居外卖评价回复助手</h1>
 
-[打开工作台](https://review.citygenius.top/) · [下载 50 条模拟评价](test/模拟评价.csv)
+[打开工作台](https://review.citygenius.top/) · [数命平台总站](https://hub.citygenius.top/) · [演示视频](https://c.wss.ink/f/w8k76mz04lv)（有效至 2026 年 12 月 26 日） · [架构图](docs/architecture.png)
+
+![陶仙居外卖评价回复助手架构图](docs/architecture.png)
+
+## 多人同时访问
+
+评价草稿保存在浏览器中，定稿和导出按会话区分。请使用不同设备或不同浏览器，避免多个标签页覆盖草稿。图片识别一次只处理一张，遇忙可稍后重试或直接粘贴文字。
 
 ## 评价分类与提醒
+
+[下载 50 条模拟评价](test/模拟评价.csv)
 
 店主可以粘贴评价，也可以导入 CSV 或 TXT 文件，每批最多 50 条。系统按好评、中评和差评分组，优先显示差评和待处理数量。两组各 50 条的模拟评价中，本地分类结果分别有 50 条与预设分类一致。
 
@@ -30,4 +39,4 @@ bash start.sh
 
 打开[本地工作台](http://127.0.0.1:4180/studio?agent=19)。运行测试用 `npm test`，检查代码用 `npm run lint`。在线生成文案需在服务端配置 `OPENDESIGN_API_KEY`。
 
-[架构图](docs/architecture.png) · [网页](src/) · [接口](server/) · [业务模块](agents/) · [测试](test/)
+[交互架构图](docs/architecture.html) · [网页](src/) · [接口](server/) · [业务模块](agents/) · [测试](test/)
