@@ -23,8 +23,8 @@
   },
   "quickStarters": [
     {
-      "prompt": "导入 50 条模拟评价",
-      "label": "导入 50 条模拟评价",
+      "prompt": "导入 50 条示例评价",
+      "label": "导入 50 条示例评价",
       "actionType": "import_fixture"
     }
   ],

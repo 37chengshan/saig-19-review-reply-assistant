@@ -1,3 +1,4 @@
+import { useTaskProgress } from '../../src/TaskProgress'
 import { localDraft } from './draft.mjs'
 import React, { useState as S, useEffect as E, useImperativeHandle, useRef } from 'react'
 import Papa from 'papaparse'
@@ -40,7 +41,7 @@ function parse(text, csv) {
     skipEmptyLines: 'greedy',
     transformHeader: (h) => h.trim().toLowerCase(),
   })
-  if (parsed.errors.length) throw Error('CSV 列数不一致，请检查后导入。')
+  if (parsed.errors.length) throw Error('表格列数不一致，请检查后导入。')
   return parsed.data.map((r) => ({
     text: r.text || r.评价 || r.内容 || r.评价内容,
     stars: Number(r.stars || r.星级) || undefined,
@@ -139,19 +140,23 @@ export default function ReviewTriageDesk({
     document.querySelector('.queue .picked')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [a?.id])
 
+  const [startTask,progress]=useTaskProgress()
   async function ingest(data, csv = false, localOnly = false) {
     if (lock.current || busy) return
     lock.current = true
+    const advance=startTask('解析评价','分类','整理队列')
     try {
       const entries = typeof data === 'string' ? parse(data, csv) : data
       if (!entries.length || entries.length > 50 || entries.some((r) => !r.text?.trim()))
         throw Error('请导入 1 至 50 条评价，CSV 需包含 text 或「评价」列。')
       phase({ phase: 'calling_tool', label: '正在分类 ' + entries.length + ' 条', look: 'sonar' })
       const list = entries.map(({ text, stars }) => ({ id: crypto.randomUUID(), text: scrub(text), stars }))
+      advance()
       const { reviews: result } = await post('/api/reviews/batch-classify', {
         reviews: list,
         local: localOnly || !configured,
       })
+      advance()
       const next = result
         .map((r, i) => ({
           ...r,
@@ -167,7 +172,9 @@ export default function ReviewTriageDesk({
       search('')
       ask(null)
       onImport(next)
+      advance()
     } catch (e) {
+      advance(e.message)
       showError(e.message)
     } finally {
       lock.current = false
@@ -193,6 +200,7 @@ export default function ReviewTriageDesk({
       ask(a.id)
       return
     }
+    const finishStep=startTask('核对回复','登记定稿')
     save(true)
     fail('')
     try {
@@ -203,6 +211,7 @@ export default function ReviewTriageDesk({
         confirmed: true,
         second: second === a.id,
       })
+      finishStep()
       const next = rows.find((r) => r.id !== a.id && !r.done) || all.find((r) => r.id !== a.id && !r.done)
       if (!rows.includes(next)) {
         set('all')
@@ -213,9 +222,9 @@ export default function ReviewTriageDesk({
         active: next?.id || a.id,
       })
       ask(null)
-      setCopyMode('')
+      setCopyMode('');finishStep()
     } catch (e) {
-      fail(e.message)
+      finishStep(e.message);fail(e.message)
       ask(a.id)
     } finally {
       save(false)
@@ -235,11 +244,13 @@ export default function ReviewTriageDesk({
   }
 
   async function exportCSV() {
+    const nextExport=startTask('读取定稿','导出表格')
     try {
       const r = await fetch('/api/reviews/export.csv', { headers: { 'X-Session-Key': sessionKey } })
       if (!r.ok) throw Error()
-      download('店主定稿.csv', await r.blob())
+      nextExport();download('店主定稿.csv', await r.blob());nextExport()
     } catch {
+      nextExport('导出失败')
       fail('导出失败，请重试。')
     }
   }
@@ -307,6 +318,7 @@ export default function ReviewTriageDesk({
 
   return (
     <div className="desk">
+      {progress}
       <input
         hidden
         ref={f}
@@ -332,13 +344,13 @@ export default function ReviewTriageDesk({
             ))}
           </svg>
           <h2>从一条评价开始</h2>
-          <p>每行一条，单次最多 50 条 · 本机自动隐藏手机号与门牌隐私</p>
+          <p>每行一条，单次最多 50 条 · 自动隐藏手机号与门牌隐私</p>
           <button className="line" onClick={() => f.current.click()}>
             <IPlus />
             导入 CSV 或 TXT
           </button>
           <button onClick={demo} disabled={busy}>
-            试用 50 条模拟评价 →
+            试用 50 条示例评价 →
           </button>
         </div>
       ) : (
@@ -450,7 +462,7 @@ export default function ReviewTriageDesk({
                     <span>{a.stars ? '★'.repeat(a.stars) + '☆'.repeat(5 - a.stars) : labels[a.category]}</span>
                     {a.time && <span>· {a.time}</span>}
                     <span className="stretch" />
-                    {a.done && <span className="lock-tag">409 防篡改已锁定</span>}
+                    {a.done && <span className="lock-tag">防篡改已锁定，不可修改</span>}
                   </div>
                   <blockquote>
                     {a.text
@@ -464,7 +476,7 @@ export default function ReviewTriageDesk({
                   </div>
                   {sopLine && (
                     <div className="sop-hint">
-                      <b>内控整改动作（仅店主可见）：</b>
+                      <b>后厨整改建议（仅店主可见）：</b>
                       {sopLine}
                     </div>
                   )}
@@ -512,13 +524,13 @@ export default function ReviewTriageDesk({
                     placeholder={
                       configured
                         ? '可直接写回复，或点击下方起草（定稿前禁止复制外发）。'
-                        : '本地模式 · 请在此填写或点本地起草。'
+                        : '暂未连接在线生成，请在此填写或手动起草。'
                     }
                   />
 
                   {err && <p className="warn">{err}</p>}
                   {checked?.text === draft && checked.hits.length > 0 && (
-                    <p className="warn">合规拦截 · 请修改：{checked.hits.join('、')}</p>
+                    <p className="warn">合规检查 · 请修改：{checked.hits.join('、')}</p>
                   )}
 
                   {second === a.id ? (
@@ -544,7 +556,7 @@ export default function ReviewTriageDesk({
                             })
                           }}
                         >
-                          本地起草
+                          手动起草
                         </button>
                       )}
                       {configured && !a.done && (

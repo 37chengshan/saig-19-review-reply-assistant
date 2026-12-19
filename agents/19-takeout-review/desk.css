@@ -170,6 +170,14 @@
   }
 }
 
+.desk .txj19-chip-bar > *, .desk .filters > * {flex:none;min-width:max-content;white-space:nowrap}
+.desk .txj19-chip-bar,.desk .filters {overflow-x:auto;flex-wrap:nowrap;gap:7px}
+.desk .editor .actions {overflow-x:auto;gap:6px;flex-wrap:nowrap;align-items:center}
+.desk .editor .actions > * {flex-shrink:0;white-space:nowrap}
+.desk .txj19-dist-track > * {transition:width .3s ease}
+@media(max-width:720px){.desk .txj19-guard-pill,.desk .txj19-brand-sub,.desk .query kbd,.desk .txj19-dist-labels{display:none}.desk .txj19-hero-bar{padding:8px;gap:6px}.desk .txj19-hero-actions{flex-wrap:nowrap;overflow:auto;width:100%;gap:6px}.desk .txj19-hero-actions>*{flex:none}.desk .txj19-chip-bar{padding:0 8px}.desk .txj19-dist-bar-col{padding:6px 10px}.desk .txj19-kpi-cell{padding:6px 8px}.desk .txj19-badge-row{overflow:auto;flex-wrap:nowrap}.desk .txj19-badge-row>*{flex:none}.desk .editor .actions.end{display:flex;flex-direction:row-reverse;justify-content:flex-start}.desk .editor .actions.end .stretch{display:none}}
+@media(prefers-reduced-motion:no-preference){.desk .detail-pane{animation:review-in .18s ease-out}@keyframes review-in{from{opacity:.6;transform:translateY(4px)}}}
+
 @keyframes editorPatchPulse {
   0% {
     background: rgba(200, 16, 46, 0.09);

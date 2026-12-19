@@ -64,7 +64,7 @@ const rows: Array<[Sentiment, number, string]> = [
 
 export const reviews: Review[] = rows.map(([expected, stars, text], index) => ({
   id: `demo-${String(index + 1).padStart(2, '0')}`,
-  ref: `模拟评价 ${String(index + 1).padStart(2, '0')}`,
+  ref: `示例评价 ${String(index + 1).padStart(2, '0')}`,
   stars,
   text,
   expected,

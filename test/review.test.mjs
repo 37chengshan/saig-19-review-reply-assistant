@@ -32,7 +32,7 @@ test('10 条一组，失败的组标注来源，顺序不变', async () => {
     return part.map(localRow)
   })
   assert.equal(count, 5)
-  assert.equal(rows.filter((x) => x.source.includes('本地')).length, 10)
+  assert.equal(rows.filter((x) => x.source.includes('自动初分')).length, 10)
   assert.deepEqual(
     rows.map((x) => x.id),
     reviews.map((x) => x.id),
