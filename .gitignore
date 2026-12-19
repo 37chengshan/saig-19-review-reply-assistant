@@ -24,3 +24,5 @@ build/
 *.db-wal
 *.db-shm
 .thumbs/
+.eslintcache
+coverage/

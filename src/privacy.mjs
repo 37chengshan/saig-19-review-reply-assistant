@@ -36,6 +36,7 @@ export function scrub(s) {
     )
 }
 
+/** 递归清理评价的字段名和文本，保留评分等非文本值。 */
 export function clean(x) {
   return typeof x === 'string'
     ? scrub(x)
@@ -50,6 +51,7 @@ export function hasPrivate(s) {
   return scrub(s) !== norm(s)
 }
 
+/** @returns {{ detected: boolean, scrubbed: string }} */
 export function detectPrivate(s) {
   const raw = norm(s)
   const scrubbed = scrub(raw)
